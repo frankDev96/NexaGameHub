@@ -8,6 +8,7 @@ const trendingGames = [
     title: 'Snake Retro',
     subtitle: 'Classic arcade action reborn',
     iconColor: 'from-green-500 to-emerald-700',
+    iconEmoji: '🐍',
     trending: true,
     tag: 'Arcade',
     highScore: '12,450',
@@ -16,6 +17,7 @@ const trendingGames = [
     title: '2048: Cyber',
     subtitle: 'Puzzle solving in 2077',
     iconColor: 'from-purple-500 to-pink-700',
+    iconEmoji: '🧩',
     trending: false,
     tag: 'Puzzle',
     highScore: '65,536',
@@ -24,6 +26,7 @@ const trendingGames = [
     title: 'Void Runner 2D',
     subtitle: 'Escape the endless loop',
     iconColor: 'from-blue-500 to-indigo-700',
+    iconEmoji: '🏃',
     trending: true,
     tag: 'Platformer',
     highScore: '4.20M',
@@ -32,6 +35,7 @@ const trendingGames = [
     title: 'Apex Legends',
     subtitle: 'Battle Royale',
     iconColor: 'from-red-500 to-orange-700',
+    iconEmoji: '🎯',
     trending: false,
     tag: 'Shooter',
     highScore: '228,700',
@@ -47,7 +51,6 @@ export default function Dashboard() {
 
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-3xl font-bold tracking-tight">Popular Games</h2>
-            <button className="text-sm text-[#8ea4ff] hover:text-[#6AEFFE] transition-colors">View All</button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">

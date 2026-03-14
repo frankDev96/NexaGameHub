@@ -1,7 +1,10 @@
-import { Bell, Search, Rocket, MessageSquare, SunMoon } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { Bell, Search, Rocket, SunMoon } from 'lucide-react';
+import { playUIClick, initUIAudio } from '../../utils/uiAudio';
 
-const navItems = ['Discover', 'Categories', 'News'];
+const handleInteraction = () => {
+  initUIAudio();
+  playUIClick('light');
+};
 
 export default function Header() {
   return (
@@ -14,18 +17,6 @@ export default function Header() {
           NEXA<span className="text-[#6AEFFE]">GAMEHUB</span>
         </span>
       </div>
-
-      <nav className="hidden md:flex items-center gap-5 text-sm text-gray-400 min-w-max">
-        {navItems.map((item) => (
-          <NavLink
-            key={item}
-            to="/dashboard"
-            className="hover:text-white transition-colors"
-          >
-            {item}
-          </NavLink>
-        ))}
-      </nav>
 
       <div className="flex-1 max-w-lg mx-2">
         <div className="relative group">
@@ -41,17 +32,26 @@ export default function Header() {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 min-w-max">
-        <button className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
+        <button
+          className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+          onClick={handleInteraction}
+          onMouseEnter={handleInteraction}
+        >
           <SunMoon className="w-4 h-4" />
         </button>
-        <button className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors relative">
+        <button
+          className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors relative"
+          onClick={handleInteraction}
+          onMouseEnter={handleInteraction}
+        >
           <Bell className="w-4 h-4" />
           <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#ff4d73] rounded-full"></span>
         </button>
-        <button className="hidden sm:block p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
-          <MessageSquare className="w-4 h-4" />
-        </button>
-        <div className="flex items-center gap-2 pl-3 border-l border-[#1f2944] cursor-pointer group">
+        <div
+          className="flex items-center gap-2 pl-3 border-l border-[#1f2944] cursor-pointer group"
+          onClick={handleInteraction}
+          onMouseEnter={handleInteraction}
+        >
           <div className="flex flex-col items-end leading-tight">
             <span className="text-sm font-medium text-white group-hover:text-[#6AEFFE] transition-colors">NeonViper</span>
             <span className="text-[11px] text-[#8ea4ff]">Pro Account</span>
