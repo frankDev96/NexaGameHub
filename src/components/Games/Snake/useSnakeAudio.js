@@ -105,6 +105,13 @@ export function useSnakeAudio() {
         playTone({ frequency: 180, type: 'triangle', duration: 0.24, gain: 0.045, whenOffset: 0.15, slideTo: 110 });
     }, [playTone]);
 
+    const playLevelUp = useCallback(() => {
+        playTone({ frequency: 523.25, type: 'sine', duration: 0.1, gain: 0.06, whenOffset: 0 });
+        playTone({ frequency: 659.25, type: 'sine', duration: 0.1, gain: 0.06, whenOffset: 0.08 });
+        playTone({ frequency: 783.99, type: 'sine', duration: 0.15, gain: 0.06, whenOffset: 0.16 });
+        playTone({ frequency: 1046.50, type: 'triangle', duration: 0.2, gain: 0.05, whenOffset: 0.28 });
+    }, [playTone]);
+
     const startMusic = useCallback(() => {
         if (isMuted || musicTimerRef.current) return;
 
@@ -166,5 +173,6 @@ export function useSnakeAudio() {
         playTurn,
         playEat,
         playGameOver,
+        playLevelUp,
     };
 }

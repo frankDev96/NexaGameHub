@@ -127,13 +127,20 @@ Snake modules:
 
 ## Documentation Index
 
-Per-game architecture docs live in `docs/games/`:
+Project docs first:
+
+- [`docs/MCP-CONTEXT.md`](docs/MCP-CONTEXT.md)
+- [`docs/RESPONSIVE-REFACTOR.md`](docs/RESPONSIVE-REFACTOR.md)
+- [`docs/removed-features.md`](docs/removed-features.md)
+
+Game docs:
 
 - [`docs/games/snake-retro.md`](docs/games/snake-retro.md)
 - [`docs/games/2048-cyber.md`](docs/games/2048-cyber.md)
-- [`docs/games/void-runner-2d.md`](docs/games/void-runner-2d.md)
 - [`docs/games/apex-legends.md`](docs/games/apex-legends.md)
 - [`docs/games/neon-drifter-2077.md`](docs/games/neon-drifter-2077.md)
+- [`docs/games/void-runner-2d.md`](docs/games/void-runner-2d.md)
+- [`docs/README.md`](docs/README.md) — ordered docs index
 
 ## How to Add a New Game (Quick Path)
 
@@ -145,4 +152,4 @@ Per-game architecture docs live in `docs/games/`:
 
 ---
 
-If you are onboarding: start with `docs/games/snake-retro.md` for the reference implementation pattern.
+If you are onboarding: start with `docs/MCP-CONTEXT.md`, then `docs/games/snake-retro.md` for the reference implementation pattern.

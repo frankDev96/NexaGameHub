@@ -10,14 +10,14 @@ import { playUIClick, initUIAudio } from '../utils/uiAudio';
  * @param {string} props.className - Additional CSS classes
  * @param {boolean} props.disabled - Disabled state
  */
-export default function Button({ 
-  children, 
-  variant = 'primary', 
+export default function Button({
+  children,
+  variant = 'primary',
   clickSound = 'light',
-  onClick, 
+  onClick,
   className = '',
   disabled = false,
-  ...props 
+  ...props
 }) {
   // Initialize audio on first interaction
   const handleInteraction = () => {
@@ -34,8 +34,8 @@ export default function Button({
     }
   };
 
-  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0A0D18]';
-  
+  const baseStyles = 'inline-flex items-center justify-center min-h-11 font-medium rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0A0D18]';
+
   const variants = {
     primary: 'bg-gradient-to-r from-[#6A7BFE] to-indigo-600 hover:from-indigo-500 hover:to-purple-600 text-white shadow-[0_4px_20px_rgba(106,123,254,0.4)] hover:shadow-[0_4px_25px_rgba(106,123,254,0.6)] hover:-translate-y-0.5',
     secondary: 'bg-white/5 hover:bg-white/10 backdrop-blur-md border border-gray-700 text-white',

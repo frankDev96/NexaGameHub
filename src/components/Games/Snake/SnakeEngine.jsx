@@ -1,13 +1,15 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 import { Application, extend, useTick } from '@pixi/react';
-import { BlurFilter, Graphics, Text } from 'pixi.js';
+import { Graphics, Text } from 'pixi.js';
 
 extend({ Graphics, Text });
 
 const BOARD_RESOLUTION = 600;
 const NEON_GREEN = 0x39ff14;
 
-function SnakeScene({ drawGrid, drawSnake, drawFood, foodGlowFilter, status, onFrame }) {
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function SnakeScene({ drawGrid, drawSnake, drawFood, status, onFrame }) {
     useTick(
         (ticker) => {
             onFrame(ticker.deltaMS);
@@ -19,7 +21,8 @@ function SnakeScene({ drawGrid, drawSnake, drawFood, foodGlowFilter, status, onF
         <>
             <pixiGraphics draw={drawGrid} />
             <pixiGraphics draw={drawSnake} />
-            <pixiGraphics draw={drawFood} filters={[foodGlowFilter]} />
+            <pixiGraphics draw={drawFood} />
+
             {status === 'game-over' && (
                 <pixiText
                     text="SIGNAL LOST"
@@ -39,9 +42,16 @@ function SnakeScene({ drawGrid, drawSnake, drawFood, foodGlowFilter, status, onF
     );
 }
 
-export default function SnakeEngine({ board, snake, food, direction, status, onFrame }) {
+export default function SnakeEngine({
+    board,
+    snake,
+    food,
+    direction,
+    status,
+    moveProgress = 0,
+    onFrame,
+}) {
     const cellSize = BOARD_RESOLUTION / board.columns;
-    const foodGlowFilter = useMemo(() => new BlurFilter({ strength: 6, quality: 4 }), []);
 
     const drawGrid = useCallback(
         (g) => {
@@ -52,14 +62,15 @@ export default function SnakeEngine({ board, snake, food, direction, status, onF
             g.drawRect(0, 0, BOARD_RESOLUTION, BOARD_RESOLUTION);
             g.endFill();
 
-            g.lineStyle({ width: 1, color: 0x22d3ee, alpha: pulse });
-            for (let x = 0; x <= board.columns; x += 1) {
+            g.lineStyle(1, 0x22d3ee, pulse);
+
+            for (let x = 0; x <= board.columns; x++) {
                 const xPos = x * cellSize;
                 g.moveTo(xPos, 0);
                 g.lineTo(xPos, BOARD_RESOLUTION);
             }
 
-            for (let y = 0; y <= board.rows; y += 1) {
+            for (let y = 0; y <= board.rows; y++) {
                 const yPos = y * cellSize;
                 g.moveTo(0, yPos);
                 g.lineTo(BOARD_RESOLUTION, yPos);
@@ -72,134 +83,146 @@ export default function SnakeEngine({ board, snake, food, direction, status, onF
         (g) => {
             g.clear();
 
+            // easing for natural movement
+            const t = moveProgress * moveProgress * (3 - 2 * moveProgress);
+
             snake.forEach((segment, index) => {
-                const alpha = index === 0 ? 1 : 0.8;
-                const x = segment.x * cellSize;
-                const y = segment.y * cellSize;
-
-                // Outer contour
-                g.beginFill(0x1f7a1f, alpha);
-                g.drawRoundedRect(x + 0.5, y + 0.5, cellSize - 1, cellSize - 1, 8);
-                g.endFill();
-
-                // Main body tone
-                g.beginFill(NEON_GREEN, index === 0 ? 0.9 : 0.82);
-                g.drawRoundedRect(x + 2.5, y + 2.5, cellSize - 5, cellSize - 5, 7);
-                g.endFill();
-
-                // Top highlight for depth
-                g.beginFill(0xd9ffc8, index === 0 ? 0.28 : 0.18);
-                g.drawRoundedRect(x + 4, y + 4, cellSize - 9, (cellSize - 9) * 0.38, 4);
-                g.endFill();
-
-                // Subtle scales (body only)
-                if (index > 0) {
-                    const scaleRadius = Math.max(1.5, cellSize * 0.08);
-                    g.beginFill(0x2fd112, 0.35);
-                    g.drawCircle(x + cellSize * 0.38, y + cellSize * 0.56, scaleRadius);
-                    g.drawCircle(x + cellSize * 0.62, y + cellSize * 0.56, scaleRadius);
-                    g.endFill();
-                }
+                let interpX = segment.x;
+                let interpY = segment.y;
 
                 if (index === 0) {
-                    const eyeRadius = Math.max(2, cellSize * 0.08);
-                    const eyeOffset = cellSize * 0.2;
-                    const forwardX = direction.x * eyeOffset;
-                    const forwardY = direction.y * eyeOffset;
+                    // Smooth head movement
+                    interpX = segment.x + direction.x * t;
+                    interpY = segment.y + direction.y * t;
+                } else {
+                    const prev = snake[index - 1];
 
-                    const isVertical = direction.y !== 0;
-                    const sideOffsetX = isVertical ? eyeOffset : 0;
-                    const sideOffsetY = isVertical ? 0 : eyeOffset;
+                    const followDelay = index * 0.05;
+                    const followT = Math.max(0, t - followDelay);
 
-                    const centerX = x + cellSize / 2 + forwardX;
-                    const centerY = y + cellSize / 2 + forwardY;
+                    interpX = lerp(segment.x, prev.x, followT);
+                    interpY = lerp(segment.y, prev.y, followT);
+                }
 
-                    g.beginFill(0xf8fafc, 0.95);
-                    g.drawCircle(centerX - sideOffsetX, centerY - sideOffsetY, eyeRadius);
-                    g.drawCircle(centerX + sideOffsetX, centerY + sideOffsetY, eyeRadius);
+                const x = interpX * cellSize;
+                const y = interpY * cellSize;
+
+                const segmentSize = cellSize * 0.75;
+                const offset = (cellSize - segmentSize) / 2;
+
+                const segmentX = x + offset;
+                const segmentY = y + offset;
+
+                if (index === 0) {
+                    const headSize = segmentSize * 0.95;
+
+                    g.beginFill(NEON_GREEN, 0.95);
+                    g.drawCircle(
+                        segmentX + segmentSize / 2,
+                        segmentY + segmentSize / 2,
+                        headSize / 2
+                    );
                     g.endFill();
 
-                    const pupilRadius = Math.max(1.2, eyeRadius * 0.45);
-                    g.beginFill(0x0b1120, 0.95);
-                    g.drawCircle(centerX - sideOffsetX, centerY - sideOffsetY, pupilRadius);
-                    g.drawCircle(centerX + sideOffsetX, centerY + sideOffsetY, pupilRadius);
+                    const eyeRadius = segmentSize * 0.12;
+                    const pupilRadius = eyeRadius * 0.5;
+
+                    let eye1X, eye1Y, eye2X, eye2Y;
+
+                    if (direction.x !== 0) {
+                        const baseX =
+                            segmentX + segmentSize / 2 + direction.x * segmentSize * 0.15;
+
+                        eye1X = baseX;
+                        eye1Y = segmentY + segmentSize * 0.35;
+
+                        eye2X = baseX;
+                        eye2Y = segmentY + segmentSize * 0.65;
+                    } else {
+                        const baseY =
+                            segmentY + segmentSize / 2 + direction.y * segmentSize * 0.15;
+
+                        eye1X = segmentX + segmentSize * 0.35;
+                        eye1Y = baseY;
+
+                        eye2X = segmentX + segmentSize * 0.65;
+                        eye2Y = baseY;
+                    }
+
+                    g.beginFill(0xffffff);
+                    g.drawCircle(eye1X, eye1Y, eyeRadius);
+                    g.drawCircle(eye2X, eye2Y, eyeRadius);
+                    g.endFill();
+
+                    g.beginFill(0x000000);
+                    g.drawCircle(eye1X, eye1Y, pupilRadius);
+                    g.drawCircle(eye2X, eye2Y, pupilRadius);
+                    g.endFill();
+                } else {
+                    const alpha = 0.85 - (index / snake.length) * 0.3;
+
+                    const bodySize =
+                        segmentSize * (1 - index / (snake.length * 3));
+
+                    g.beginFill(NEON_GREEN, Math.max(alpha, 0.6));
+
+                    g.drawCircle(
+                        segmentX + segmentSize / 2,
+                        segmentY + segmentSize / 2,
+                        bodySize / 2
+                    );
+
                     g.endFill();
                 }
             });
         },
-        [cellSize, direction.x, direction.y, snake]
+        [snake, direction.x, direction.y, moveProgress, cellSize]
     );
 
     const drawFood = useCallback(
         (g) => {
-            const vibration = Math.sin(performance.now() / 90) * 1.8;
-            const centerX = food.x * cellSize + cellSize / 2 + vibration;
-            const centerY = food.y * cellSize + cellSize / 2 - vibration;
-            const radius = cellSize * 0.24;
-            const color = food.color ?? 0xff3131;
+            const pulseSpeed = performance.now() / 200;
+            const pulseScale = 1 + Math.sin(pulseSpeed) * 0.2;
+
+            const centerX = food.x * cellSize + cellSize / 2;
+            const centerY = food.y * cellSize + cellSize / 2;
+
+            const baseRadius = cellSize * 0.22;
+            const radius = baseRadius * pulseScale;
+
+            const color = food.color ?? 0xff3333;
 
             g.clear();
 
-            if (food.shape === 'apple') {
-                g.beginFill(color, 1);
-                g.drawCircle(centerX, centerY, radius);
-                g.endFill();
-
-                g.beginFill(0x34d399, 0.95);
-                g.drawRoundedRect(centerX + radius * 0.15, centerY - radius * 1.05, radius * 0.8, radius * 0.35, 3);
-                g.endFill();
-                return;
-            }
-
-            if (food.shape === 'berry') {
-                g.beginFill(color, 1);
-                g.drawCircle(centerX, centerY, radius * 0.85);
-                g.endFill();
-
-                g.beginFill(0xffffff, 0.6);
-                g.drawCircle(centerX - radius * 0.45, centerY - radius * 0.4, radius * 0.18);
-                g.endFill();
-                return;
-            }
-
-            if (food.shape === 'crystal') {
-                g.beginFill(color, 1);
-                g.drawPolygon([
-                    centerX, centerY - radius,
-                    centerX + radius * 0.75, centerY,
-                    centerX, centerY + radius,
-                    centerX - radius * 0.75, centerY,
-                ]);
-                g.endFill();
-                return;
-            }
-
-            // Energy core fallback
-            g.beginFill(color, 1);
+            g.beginFill(color);
             g.drawCircle(centerX, centerY, radius);
             g.endFill();
 
-            g.beginFill(0xffffff, 0.35);
-            g.drawCircle(centerX, centerY, radius * 0.42);
+            g.beginFill(0xffffff, 0.4);
+            g.drawCircle(
+                centerX - radius * 0.25,
+                centerY - radius * 0.25,
+                radius * 0.15
+            );
             g.endFill();
         },
-        [cellSize, food.color, food.shape, food.x, food.y]
+        [cellSize, food.x, food.y, food.color]
     );
 
     return (
-        <div className="relative mx-auto w-full max-w-[560px] aspect-square rounded-2xl overflow-hidden border border-cyan-400/20 shadow-[0_0_40px_rgba(34,211,238,0.12)]">
+        <div className="relative mx-auto w-full aspect-square rounded-xl sm:rounded-2xl lg:rounded-3xl overflow-hidden border border-cyan-400/20 shadow-[0_0_40px_rgba(34,211,238,0.12)]">
             <Application
                 width={BOARD_RESOLUTION}
                 height={BOARD_RESOLUTION}
-                antialias={true}
+                antialias
                 background={0x0a0d18}
                 className="block h-full w-full"
+                style={{ width: '100%', height: '100%' }}
             >
                 <SnakeScene
                     drawGrid={drawGrid}
                     drawSnake={drawSnake}
                     drawFood={drawFood}
-                    foodGlowFilter={foodGlowFilter}
                     status={status}
                     onFrame={onFrame}
                 />
